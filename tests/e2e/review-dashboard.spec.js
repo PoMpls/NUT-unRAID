@@ -136,9 +136,9 @@ test('the footer counts every slave login but the local upsmon, forwarded ones f
   expect(tooltip).toContain('- 127.0.0.1 (local or forwarded)<br>- 100.64.0.5');
 });
 
-test('a left footer sits after other plugins\' footer items and before the Unraid copyright', async ({ page }) => {
+test('the footer sits after other plugins\' footer items and before the Unraid copyright', async ({ page }) => {
   upsc('battery.charge: 100', 'ups.status: OL');
-  setCfg({ FOOTER: 'enable', FOOTER_POS: 'left' });
+  setCfg({ FOOTER: 'enable' });
   startUpsmon();
   await page.goto(SETTINGS);
   const footer = page.locator('#copyright > #nut_footer');

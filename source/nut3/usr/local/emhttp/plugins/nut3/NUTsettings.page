@@ -1042,21 +1042,6 @@ if (file_exists('/usr/local/emhttp/plugins/nut3/misc/start-failed')) {
     </blockquote>
 
     <dl>
-        <dt><label for="FOOTER_POS">NUT Footer Position:</label></dt>
-        <dd>
-            <select id="FOOTER_POS" name="FOOTER_POS" size="1">
-                <?=mk_option($nut_footer_pos, 'right', 'Right');?>
-                <?=mk_option($nut_footer_pos, 'left', 'Left');?>
-            </select>
-        </dd>
-    </dl>
-
-    <blockquote class="inline_help">
-        <p>Sets where the small banner sits in the page's footer.</p>
-        <p><strong><em>Right</em></strong> keeps the original placement. <strong><em>Left</em></strong> places it just before the Unraid copyright, after other plugins' footer items such as temperatures and fan speeds.</p>
-    </blockquote>
-
-    <dl>
         <dt><label for="FOOTER_CONNS">NUT Footer Show Slaves:</label></dt>
         <dd>
             <select id="FOOTER_CONNS" name="FOOTER_CONNS" size="1">
