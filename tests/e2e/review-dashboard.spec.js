@@ -148,9 +148,10 @@ test('a left footer sits after other plugins\' footer items and before the Unrai
   await page.evaluate(() => /** @type {any} */ (window).showFooter("<span id='temp'>30 °C</span>", 'temp'));
   const order = await page.locator('#copyright').evaluate((el) => {
     const ids = [...el.children].map((c) => c.id);
-    return { temp: ids.indexOf('temp'), nut: ids.indexOf('nut_footer'), unraid: el.textContent.indexOf('Unraid') > el.textContent.indexOf('100') };
+    const unraid = [...el.children].findIndex((c) => c.textContent.includes('Lime Technology'));
+    return { temp: ids.indexOf('temp'), nut: ids.indexOf('nut_footer'), unraid };
   });
   expect(order.temp).toBe(0);
   expect(order.nut).toBeGreaterThan(order.temp);
-  expect(order.unraid).toBe(true);
+  expect(order.unraid).toBeGreaterThan(order.nut);
 });

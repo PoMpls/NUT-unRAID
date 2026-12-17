@@ -72,11 +72,12 @@ function getNUTfooter() {
     });
 }
 $(function() {
+    <?$nut_flex_footer = version_compare(parse_ini_file('/etc/unraid-version')['version'],'7.1.99', '>');?>
     <?if ($nut_footer_pos == "left"):?>
     // showFooter() in the webGui prepends other plugins' items (temperatures, fans) to #copyright on every
     // update, so prepending here once keeps NUT after them and before the Unraid copyright and manual link
-    var footer = $("<span id='nut_footer' class='nut-left' role='status'></span>").prependTo("#copyright");
-    <?elseif(version_compare(parse_ini_file('/etc/unraid-version')['version'],'7.1.99', '>')):?>
+    var footer = $("<span id='nut_footer' class='nut-left<?=$nut_flex_footer ? '' : ' nut-legacy'?>' role='status'></span>").prependTo("#copyright");
+    <?elseif($nut_flex_footer):?>
     var footer = $("<span id='nut_footer' role='status'></span>").appendTo(".footer-right");
     <?else:?>
     var footer = $("<span id='nut_footer' class='nut-legacy'></span>").insertAfter("#footer > span#copyright");

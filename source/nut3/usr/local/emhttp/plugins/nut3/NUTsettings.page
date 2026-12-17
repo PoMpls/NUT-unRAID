@@ -1053,7 +1053,7 @@ if (file_exists('/usr/local/emhttp/plugins/nut3/misc/start-failed')) {
 
     <blockquote class="inline_help">
         <p>Sets where the small banner sits in the page's footer.</p>
-        <p><strong><em>Right</em></strong> places it after the Unraid copyright and manual link. <strong><em>Left</em></strong> places it before them, after other plugins' footer items such as temperatures and fan speeds.</p>
+        <p><strong><em>Right</em></strong> keeps the original placement. <strong><em>Left</em></strong> places it just before the Unraid copyright, after other plugins' footer items such as temperatures and fan speeds.</p>
     </blockquote>
 
     <dl>

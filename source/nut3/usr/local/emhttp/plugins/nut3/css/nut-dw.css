@@ -43,7 +43,7 @@
 }
 #nut_footer { float: right; }
 #nut_footer.nut-legacy { margin-right: 6px; }
-#nut_footer.nut-left { float: none; margin-right: 6px; }
+#nut_footer.nut-left { float: none; }
 #nut_footer.minimal { font-family: bitstream, monospace; font-size: 1.1rem; }
 #nut_footer.minimal.nut-legacy { padding-right: 10px; }
 #tblUPSNUTDash .nut_status { flex: 1; white-space: normal; }
