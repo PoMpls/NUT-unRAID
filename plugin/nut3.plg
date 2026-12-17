@@ -3,7 +3,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "nut3">
 <!ENTITY author    "andrebrait">
-<!ENTITY version   "2026.11.24">
+<!ENTITY version   "2026.12.17">
 <!ENTITY launch    "Settings/NUTsettings">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/andrebrait/NUT-unRAID/master">
 <!ENTITY pluginURL "&gitURL;/plugin/&name;.plg">
@@ -20,6 +20,8 @@
 
 <CHANGES>
 ## Network UPS Tools (NUT) v3
+###2026.12.17
+- Place the NUT footer just before the Unraid copyright, after other plugins' footer items such as temperatures and fan speeds, instead of at the far right.
 ###2026.11.24
 - Patch the default NUT 2.8.5+ backend (build 3) so libupsclient keeps an active STARTTLS session when a NUT server replies to PROTVER with a non-standard version string (such as UniFi UPS Tower's OK 1), fixing connection failures against UniFi UPS servers.
 - Update the slave-mode connection test to query ups.status directly before falling back to upsc -l (LIST UPS), avoiding timeouts on embedded NUT servers that do not support LIST UPS.
