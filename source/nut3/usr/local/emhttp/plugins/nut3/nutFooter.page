@@ -74,8 +74,7 @@ function getNUTfooter() {
 $(function() {
     // showFooter() in the webGui prepends other plugins' items (temperatures, fans) to #copyright on every
     // update, so prepending here once keeps NUT after them and before the Unraid copyright and manual link
-    <?$nut_legacy = version_compare(parse_ini_file('/etc/unraid-version')['version'],'7.1.99', '<=');?>
-    var footer = $("<span id='nut_footer'<?=$nut_legacy ? " class='nut-legacy'" : ''?> role='status'></span>").prependTo("#copyright");
+    var footer = $("<span id='nut_footer' role='status'></span>").prependTo("#copyright");
 
     <?if ($nut_footer_style == 1): ?>
     footer.addClass('minimal');
