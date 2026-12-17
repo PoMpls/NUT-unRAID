@@ -41,10 +41,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fa-battery-charging:before, .fa-battery-discharging:before, .fa-blink, .faa-ring.animated { animation: none; }
 }
-#nut_footer { float: right; }
-#nut_footer.nut-legacy { margin-right: 6px; }
 #nut_footer.minimal { font-family: bitstream, monospace; font-size: 1.1rem; }
-#nut_footer.minimal.nut-legacy { padding-right: 10px; }
 #tblUPSNUTDash .nut_status { flex: 1; white-space: normal; }
 
 /* visually hidden text for screen readers (status must not rely on colour alone) */

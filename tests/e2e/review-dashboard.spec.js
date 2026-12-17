@@ -135,3 +135,23 @@ test('the footer counts every slave login but the local upsmon, forwarded ones f
   const tooltip = await clients.getAttribute('data');
   expect(tooltip).toContain('- 127.0.0.1 (local or forwarded)<br>- 100.64.0.5');
 });
+
+test('the footer sits after other plugins\' footer items and before the Unraid copyright', async ({ page }) => {
+  upsc('battery.charge: 100', 'ups.status: OL');
+  setCfg({ FOOTER: 'enable' });
+  startUpsmon();
+  await page.goto(SETTINGS);
+  const footer = page.locator('#copyright > #nut_footer');
+  await expect(footer).toContainText('100');
+
+  // what dynamix.system.temp does on every temperature update
+  await page.evaluate(() => /** @type {any} */ (window).showFooter("<span id='temp'>30 °C</span>", 'temp'));
+  const order = await page.locator('#copyright').evaluate((el) => {
+    const ids = [...el.children].map((c) => c.id);
+    const unraid = [...el.children].findIndex((c) => c.textContent.includes('Lime Technology'));
+    return { temp: ids.indexOf('temp'), nut: ids.indexOf('nut_footer'), unraid };
+  });
+  expect(order.temp).toBe(0);
+  expect(order.nut).toBeGreaterThan(order.temp);
+  expect(order.unraid).toBeGreaterThan(order.nut);
+});
