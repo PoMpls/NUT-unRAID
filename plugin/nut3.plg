@@ -3,14 +3,14 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "nut3">
 <!ENTITY author    "andrebrait">
-<!ENTITY version   "2026.12.18">
+<!ENTITY version   "2026.12.18.1">
 <!ENTITY launch    "Settings/NUTsettings">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/andrebrait/NUT-unRAID/master">
 <!ENTITY pluginURL "&gitURL;/plugin/&name;.plg">
 <!ENTITY pkgURL    "&gitURL;/packages">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
-<!ENTITY plgNAME   "nut-plugin-2026.12.18-x86_64-1">
-<!ENTITY plgMD5    "35979e67bc0b45661c2b5f30cf86932f">
+<!ENTITY plgNAME   "nut-plugin-2026.12.18.1-x86_64-1">
+<!ENTITY plgMD5    "d26ccf5ae473e2cc48864acb1a32d8cf">
 <!ENTITY nutNAME   "nut-2.8.5.1711_g1c4ab78c6-x86_64-3_andrebrait">
 <!ENTITY nutMD5    "ba6cb364ff039390c41da0a581069dc8">
 <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
@@ -20,6 +20,9 @@
 
 <CHANGES>
 ## Network UPS Tools (NUT) v3
+###2026.12.18.1
+- Show an error on the dashboard tile and in the footer when the UPS status cannot be retrieved (server error, expired login, or no answer within 120 seconds), instead of keeping the last good status.
+- Do the same for the All UPS devices table on the NUT Details page and for the list of connected slaves on the settings page.
 ###2026.12.18
 - Keep the dashboard tile's status and alarm tooltips in step with the UPS: they kept the first status shown after the page loaded, and filled the browser console with Tooltipster warnings (#17).
 ###2026.12.17
