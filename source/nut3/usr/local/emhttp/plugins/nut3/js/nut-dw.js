@@ -31,9 +31,23 @@
         $i.attr({ 'class': 'nutdsicon fa ' + cls, 'title': title, 'aria-label': title, 'role': 'img' });
     }
 
+    /* tooltipster reads the title only when it attaches: attach once, then hand it each new title.
+     * Unchanged content is left alone (an open tooltip would replay its update animation), and null closes an open one. */
+    function syncTooltip($els, options) {
+        if (typeof $.fn.tooltipster !== 'function') return;
+        $els.each(function () {
+            var $e = $(this), title = $e.attr('title') || null;
+            if (!$.tooltipster.instances(this).length) { $e.tooltipster(options); return; }
+            if ($e.tooltipster('content') !== title) $e.tooltipster('content', title);
+            $e.removeAttr('title');
+        });
+    }
+
     /* fill the dashboard tile under `root` ("#tblUPSNUTDash" or the legacy "#db-box1") from nut_status.php?all=false */
     window.nutRenderDash = function (root, data) {
         var $r = $(root);
+        /* class in the dashboard tiles, id in the legacy (Unraid before 6.12) tile */
+        var $alarms = $('.nutalarms, #nutalarms');
         if (data && data.success && data.success.response) {
             var d = data.success.response.replace(/<\/?tr>/g, '').replace(/<td/g, '<span').replace(/td>/g, 'span>').split('</span>');
             $r.find('.nut_status').html(d[0]);
@@ -53,17 +67,11 @@
             var bc = $r.find('.nut_bcharge').text(), cc = d[1].includes('red-text') ? 'red-text' : d[1].includes('orange-text') ? 'orange-text' : d[1].includes('green-text') ? 'green-text' : 'black-text';
             $('.nutdcc').attr('class', 'nutdcc ' + cc).text(bc || '-');
 
-            /* class in the dashboard tiles, id in the legacy (Unraid before 6.12) tile */
-            var $alarms = $('.nutalarms, #nutalarms');
             if (data.success.alarms) {
                 $alarms.html("<i class='red-text fa fa-bell faa-ring animated'></i><span class='nut-sr'>UPS alarm active</span> ")
                     .attr('title', '<b>NUT Active UPS Alarm(s):</b><br>- ' + data.success.alarms.join('<br>- ')).show();
             } else {
                 $alarms.html('').attr('title', '').hide();
-            }
-            if (typeof $.fn.tooltipster === 'function') {
-                $('.nutdsicon').tooltipster();
-                $alarms.tooltipster({ contentAsHTML: true });
             }
         } else {
             var err = "<i class='red-text fa fa-times-circle'></i> <em>Error (check logs)</em>";
@@ -73,7 +81,9 @@
             $r.find('.nut_loadpct').html("<i class='red-text fa fa-times-circle'></i>");
             // nothing from the last good answer may stay on show: secondary UPSes and the alarm bell
             $r.find('.nut_others').empty().hide();
-            $('.nutalarms, #nutalarms').html('').attr('title', '').hide();
+            $alarms.html('').attr('title', '').hide();
         }
+        syncTooltip($('.nutdsicon'));
+        syncTooltip($alarms, { contentAsHTML: true });
     };
 })();
