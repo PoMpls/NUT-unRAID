@@ -77,10 +77,8 @@ function nutShowFailure() {
     $('#nut_summary').html('<tr><td colspan="7" class="nut-center"><i class="fa fa-times-circle red-text"></i> <em>Failed to retrieve information (check logs).</em></td></tr>');
     $('#nut_status').html('<tr><td colspan="4" class="nut-center"><i class="fa fa-times-circle red-text"></i> <em>Failed to retrieve information (check logs).</em></td></tr>');
     // the device table keeps its names, so another UPS can still be selected
-    $('#nut_ups_all tr').each(function() {
-        $(this).children().slice(1).remove();
-        $(this).append('<td colspan="6" class="red-text"><i class="fa fa-times-circle"></i> Failed to retrieve information</td>');
-    });
+    $('#nut_ups_all td:not(:first-child)').remove();
+    $('#nut_ups_all tr').append('<td colspan="6" class="red-text"><i class="fa fa-times-circle"></i> Failed to retrieve information</td>');
 }
 function getNUTstatus() {
     if (nutSkipIfHidden('getNUTstatus', getNUTstatus, <?=$nut_poll_ms?>)) return;

@@ -99,19 +99,19 @@ test('the connected slaves list does not outlive a request that fails', async ({
   setCfg({ MODE: 'netserver', REFRESH: 'enable', INTERVAL: '1' });
   startUpsmon();
   const good = { contentType: 'application/json', body: JSON.stringify({ success: { response: 'slave-a<br>slave-b' } }) };
-  let answer = good;
-  await page.route(/\/plugins\/nut3\/include\/nut_clients\.php/, (route) => route.fulfill(answer));
+  let reply = good;
+  await page.route(/\/plugins\/nut3\/include\/nut_clients\.php/, (route) => route.fulfill(reply));
   await page.goto(SETTINGS);
   const list = page.locator('#nutclientsright');
   const spacer = page.locator('#nutclientsleft br'); // keeps the label as tall as the list
   await expect(list).toContainText('slave-b');
   await expect(spacer).toHaveCount(1);
 
-  answer = { contentType: 'text/html', body: '<!DOCTYPE html><title>Login</title>' };
-  await expect(list).toHaveText(/^\s*Error \(check logs\)$/, { timeout: 30_000 });
+  reply = { contentType: 'text/html', body: '<!DOCTYPE html><title>Login</title>' };
+  await expect(list).toHaveText('Error (check logs)', { timeout: 30_000 });
   await expect(spacer).toHaveCount(0);
 
-  answer = good; // polling goes on
+  reply = good; // polling goes on
   await expect(list).toContainText('slave-b', { timeout: 30_000 });
 });
 
