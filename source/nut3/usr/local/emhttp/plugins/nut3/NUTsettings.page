@@ -1600,17 +1600,23 @@ function extractAndChainBrTags(inputString) {
     return brTags.join('');
 }
 
+function nutClientsFailure() { // a failed request, or no answer, must not leave the last good list on screen
+    $('#nutclientsleft').empty();
+    $('#nutclientsright').html("<i class='fa fa-times-circle red-text'></i> <em>Error (check logs)</em>");
+}
+
 function getNUTclients() {
   if (nutSkipIfHidden('getNUTclients', getNUTclients, <?=$nut_poll_ms?>)) return;
-  $.get('/plugins/nut3/include/nut_clients.php', function(data) {
+  $.get({ url: '/plugins/nut3/include/nut_clients.php', dataType: 'json', timeout: nutPollTimeout }).done(function(data) {
     if (data && data.success && data.success.response) {
         $('#nutclientsleft').html(extractAndChainBrTags(data.success.response));
         $('#nutclientsright').html(data.success.response);
     } else {
-        $('#nutclientsright').html("<i class='fa fa-times-circle red-text'></i> <em>Error (check logs)</em>");
+        nutClientsFailure();
     }
-  }, 'json');
-  nutSchedule('getNUTclients', getNUTclients, <?=$nut_poll_ms?>);
+  }).fail(nutClientsFailure).always(function() {
+    nutSchedule('getNUTclients', getNUTclients, <?=$nut_poll_ms?>);
+  });
 }
 <?endif;?>
 
