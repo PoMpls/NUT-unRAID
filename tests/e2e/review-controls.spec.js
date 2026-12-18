@@ -1,13 +1,13 @@
 // @ts-check
 // NUT Details (data file link, failed requests) and the display settings (nominal power overrides).
-const { test, expect, root, startUpsmon, settled, FLASH, SETTINGS } = require('./helpers');
+const { test, expect, root, setCfg, startUpsmon, settled, FLASH, SETTINGS } = require('./helpers');
 
 const STATUS = /\/plugins\/nut3\/include\/nut_status\.php/;
 const DEV_LINK = '/plugins/nut3/include/nut_status.php?diagsave=true&all=true';
 
-/** The UPS links of the "All UPS devices" table, as nut_status.php renders them (names escaped for the attribute). */
+/** The rows of the "All UPS devices" table, as nut_status.php renders them (names escaped for the attribute). */
 const upsRows = (names) => names
-  .map((ups) => `<tr><td><a href="#" class="nut-upssel" data-ups="${ups.replace(/&/g, '&amp;')}">${ups.replace(/&/g, '&amp;')}</a></td></tr>`)
+  .map((ups) => `<tr><td><a href="#" class="nut-upssel" data-ups="${ups.replace(/&/g, '&amp;')}">${ups.replace(/&/g, '&amp;')}</a></td><td>model</td><td class="green-text">On Line</td><td colspan="4">-</td></tr>`)
   .join('');
 
 /** A nut_status.php answer for the details page: the variables table says which UPS was asked for. */
@@ -63,6 +63,7 @@ test.describe('NUT Details', () => {
     await page.goto(SETTINGS);
     const variables = page.locator('#nut_status');
     const summary = page.locator('#nut_summary');
+    const devices = page.locator('#nut_ups_all tr');
     await page.locator('.nut-upssel[data-ups="alpha"]').click();
     await expect(variables).toContainText('variables of alpha');
 
@@ -70,11 +71,18 @@ test.describe('NUT Details', () => {
     await expect(variables).toContainText('Failed to retrieve information');
     await expect(summary).toContainText('Failed to retrieve information');
     await expect(variables).not.toContainText('variables of alpha');
+    // no UPS keeps its last good status, but each can still be selected
+    const failed = names.map((ups) => `${ups} Failed to retrieve information`);
+    await expect(devices).toHaveText(failed);
+    await page.locator('.nut-upssel[data-ups="broken"]').click(); // a second failure in a row changes nothing
+    await settled(page);
+    await expect(devices).toHaveText(failed);
 
     // the error is not sticky
     await page.locator('.nut-upssel[data-ups="alpha"]').click();
     await expect(variables).toContainText('variables of alpha');
     await expect(variables).not.toContainText('Failed to retrieve information');
+    await expect(devices.first()).toContainText('On Line');
 
     // a slow failure for a UPS that is no longer selected does not replace the current one
     await page.locator('.nut-upssel[data-ups="slowbad"]').click();
@@ -85,6 +93,26 @@ test.describe('NUT Details', () => {
     await expect(variables).toContainText('variables of alpha');
     await expect(variables).not.toContainText('Failed to retrieve information');
   });
+});
+
+test('the connected slaves list does not outlive a request that fails', async ({ page }) => {
+  setCfg({ MODE: 'netserver', REFRESH: 'enable', INTERVAL: '1' });
+  startUpsmon();
+  const good = { contentType: 'application/json', body: JSON.stringify({ success: { response: 'slave-a<br>slave-b' } }) };
+  let answer = good;
+  await page.route(/\/plugins\/nut3\/include\/nut_clients\.php/, (route) => route.fulfill(answer));
+  await page.goto(SETTINGS);
+  const list = page.locator('#nutclientsright');
+  const spacer = page.locator('#nutclientsleft br'); // keeps the label as tall as the list
+  await expect(list).toContainText('slave-b');
+  await expect(spacer).toHaveCount(1);
+
+  answer = { contentType: 'text/html', body: '<!DOCTYPE html><title>Login</title>' };
+  await expect(list).toHaveText(/^\s*Error \(check logs\)$/, { timeout: 30_000 });
+  await expect(spacer).toHaveCount(0);
+
+  answer = good; // polling goes on
+  await expect(list).toContainText('slave-b', { timeout: 30_000 });
 });
 
 test('negative nominal power overrides can be applied, values beyond +-1000000 are refused', async ({ page }) => {
