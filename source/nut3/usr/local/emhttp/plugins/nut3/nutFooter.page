@@ -36,6 +36,9 @@ $nut_poll_ms = $update_dash ? max(abs(isset($display['refresh']) ? $display['ref
 <link type="text/css" rel="stylesheet" href="<?=autov('/plugins/nut3/css/nut-dw.css');?>">
 <script src="<?=autov('/plugins/nut3/js/nut-dw.js');?>"></script>
 <script type="text/javascript">
+function nutFooterFailure() {
+    $("#nut_footer").html("<i class='red-text fa fa-times-circle' title='NUT: Error (check logs)' aria-hidden='true'></i><span class='red-text'>&thinsp;NUT: error</span>");
+}
 function getNUTfooter() {
     if (nutSkipIfHidden('getNUTfooter', getNUTfooter, <?=$nut_poll_ms?>)) return;
     $.get('/plugins/nut3/include/nut_footer.php', function(data) {
@@ -65,9 +68,9 @@ function getNUTfooter() {
                 }
             });
         } else {
-            $("#nut_footer").html("<i class='red-text fa fa-times-circle' title='NUT: Error (check logs)' aria-hidden='true'></i><span class='red-text'>&thinsp;NUT: error</span>");
+            nutFooterFailure();
         }
-    }, 'json').always(function() {
+    }, 'json').fail(nutFooterFailure).always(function() { // HTTP or JSON failure: the last good status must not stay on screen
         nutSchedule('getNUTfooter', getNUTfooter, <?=$nut_poll_ms?>);
     });
 }
@@ -177,7 +180,9 @@ function updateNUTDashboard() {
     if (nutSkipIfHidden('updateNUTDashboard', updateNUTDashboard, <?=$nut_poll_ms?>)) return;
     $.get('/plugins/nut3/include/nut_status.php', { all: 'false' }, function(data) {
         nutRenderDash('#tblUPSNUTDash', data);
-    }, 'json').always(function() {
+    }, 'json').fail(function() { // HTTP or JSON failure: the last good status must not stay on screen
+        nutRenderDash('#tblUPSNUTDash', null);
+    }).always(function() {
         nutSchedule('updateNUTDashboard', updateNUTDashboard, <?=$nut_poll_ms?>);
     });
 }

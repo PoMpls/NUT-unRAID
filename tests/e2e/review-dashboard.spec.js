@@ -160,6 +160,30 @@ test('the dashboard tooltips follow status, alarms and errors without attaching 
   expect(logged).toEqual([]);
 });
 
+test('the footer and the dashboard tile drop the last good status when a poll fails', async ({ page }) => {
+  upsc('battery.charge: 100', 'ups.status: OL');
+  footerOn();
+  let answer = null;
+  await page.route(/\/plugins\/nut3\/include\/nut_(footer|status)\.php/, (route) => (answer ? route.fulfill(answer) : route.continue()));
+  await page.goto('/Dashboard');
+  const footer = page.locator('#nut_footer');
+  const status = page.locator('#tblUPSNUTDash .nut_status');
+  const good = async () => {
+    await expect(footer).toContainText('100', { timeout: 30_000 });
+    await expect(status).toContainText('On Line', { timeout: 30_000 });
+  };
+  await good();
+
+  // a server error, then the login page an expired session gets instead of JSON
+  for (const failure of [{ status: 500, body: '' }, { status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>Login</title>' }]) {
+    answer = failure;
+    await expect(footer).toHaveText(/NUT: error/, { timeout: 30_000 });
+    await expect(status).toContainText('Error (check logs)', { timeout: 30_000 });
+    answer = null; // polling goes on, and the tile recovers by itself
+    await good();
+  }
+});
+
 test('the footer counts every slave login but the local upsmon, forwarded ones from 127.0.0.1 included', async ({ page }) => {
   upsc('battery.charge: 100', 'ups.status: OL');
   // the local upsmon, a monitor forwarded by `tailscale serve`, and a remote one
