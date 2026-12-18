@@ -31,6 +31,18 @@
         $i.attr({ 'class': 'nutdsicon fa ' + cls, 'title': title, 'aria-label': title, 'role': 'img' });
     }
 
+    /* tooltipster reads the title only when it attaches: attach once, then hand it each new title.
+     * Unchanged content is left alone (an open tooltip would replay its update animation), and null closes an open one. */
+    function syncTooltip($els, options) {
+        if (typeof $.fn.tooltipster !== 'function') return;
+        $els.each(function () {
+            var $e = $(this), title = $e.attr('title') || null;
+            if (!$.tooltipster.instances(this).length) { $e.tooltipster(options); return; }
+            if ($e.tooltipster('content') !== title) $e.tooltipster('content', title);
+            $e.removeAttr('title');
+        });
+    }
+
     /* fill the dashboard tile under `root` ("#tblUPSNUTDash" or the legacy "#db-box1") from nut_status.php?all=false */
     window.nutRenderDash = function (root, data) {
         var $r = $(root);
@@ -61,10 +73,6 @@
             } else {
                 $alarms.html('').attr('title', '').hide();
             }
-            if (typeof $.fn.tooltipster === 'function') {
-                $('.nutdsicon').tooltipster();
-                $alarms.tooltipster({ contentAsHTML: true });
-            }
         } else {
             var err = "<i class='red-text fa fa-times-circle'></i> <em>Error (check logs)</em>";
             setIcon($('.nutdsicon'), 'fa-times-circle red-text', 'Error (check logs)');
@@ -75,5 +83,7 @@
             $r.find('.nut_others').empty().hide();
             $('.nutalarms, #nutalarms').html('').attr('title', '').hide();
         }
+        syncTooltip($('.nutdsicon'));
+        syncTooltip($('.nutalarms, #nutalarms'), { contentAsHTML: true });
     };
 })();

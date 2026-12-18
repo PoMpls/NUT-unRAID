@@ -123,6 +123,43 @@ for (const { root: id, alarm, alarmBox } of tiles) {
   });
 }
 
+test('the dashboard tooltips follow status, alarms and errors without attaching twice', async ({ page }) => {
+  const logged = [];
+  page.on('console', (msg) => { if (msg.text().includes('Tooltipster')) logged.push(msg.text()); });
+  await page.goto(SETTINGS);
+  await page.evaluate(() => /** @type {any} */ (window).jQuery('body').append(
+    '<div id="tblUPSNUTDash"><span class="nut_status"></span><span class="nutalarms"></span><i class="nutdsicon"></i></div>',
+  ));
+  // renders one poll's answer and returns what each tooltip then holds, how often it was updated, and any leftover title
+  const render = (data) => page.evaluate((data) => {
+    const $ = /** @type {any} */ (window).jQuery;
+    const $tips = $('.nutdsicon, .nutalarms');
+    let updates = 0;
+    const count = () => { updates++; };
+    const before = $tips.toArray().flatMap((el) => $.tooltipster.instances(el));
+    before.forEach((tip) => tip.on('updated', count));
+    /** @type {any} */ (window).nutRenderDash('#tblUPSNUTDash', data);
+    before.forEach((tip) => tip.off('updated', count));
+    return {
+      icon: $('.nutdsicon').tooltipster('content'),
+      alarm: $('.nutalarms').tooltipster('content') || null,
+      updates,
+      titles: $tips.filter('[title]').length,
+    };
+  }, data);
+  const ok = (status, alarms) => ({
+    success: { response: `<tr><td class='green-text'>${status}</td>${'<td>-</td>'.repeat(6)}</tr>`, alarms },
+  });
+  const bell = '<b>NUT Active UPS Alarm(s):</b><br>- Replace battery';
+
+  expect(await render(ok('On Line'))).toEqual({ icon: 'On Line', alarm: null, updates: 0, titles: 0 });
+  expect(await render(ok('On Battery', ['Replace battery']))).toEqual({ icon: 'On Battery', alarm: bell, updates: 2, titles: 0 });
+  // an unchanged poll must not touch the tooltips: an open one would replay its update animation
+  expect(await render(ok('On Battery', ['Replace battery']))).toEqual({ icon: 'On Battery', alarm: bell, updates: 0, titles: 0 });
+  expect(await render({ error: { response: 'boom' } })).toMatchObject({ icon: 'Error (check logs)', alarm: null, titles: 0 });
+  expect(logged).toEqual([]);
+});
+
 test('the footer counts every slave login but the local upsmon, forwarded ones from 127.0.0.1 included', async ({ page }) => {
   upsc('battery.charge: 100', 'ups.status: OL');
   // the local upsmon, a monitor forwarded by `tailscale serve`, and a remote one
