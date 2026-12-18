@@ -187,9 +187,10 @@ test('the footer and the dashboard tile drop the last good status when a poll fa
   answer = (route) => { held.add(new URL(route.request().url()).pathname); };
   await expect.poll(() => held.size, { timeout: 30_000 }).toBe(2);
   await shows('100', 'On Line');
-  await page.clock.fastForward(61_000);
+  await page.clock.fastForward(121_000);
   await shows('NUT: error', 'Error (check logs)');
   answer = good;
+  await page.clock.fastForward(121_000); // a poll sent before this line is still held: let it time out too
   await shows('100', 'On Line');
 });
 

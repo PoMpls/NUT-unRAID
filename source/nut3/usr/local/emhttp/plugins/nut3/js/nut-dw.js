@@ -6,8 +6,8 @@
     var skipped = {}, pollers = {};
 
     /* ms before an unanswered status poll counts as failed: a server that lost power never answers nor refuses.
-     * Well above the 15 s the plugin allows one upsc call, as an answer can take several of them. */
-    window.nutPollTimeout = 60000;
+     * An answer runs its upsc calls one after another, each allowed 15 s (one per UPS), so leave room for several. */
+    window.nutPollTimeout = 120000;
 
     /* (re)arm the next run of poller `name`; ms of 0 means auto-refresh is off */
     window.nutSchedule = function (name, fn, ms) {
