@@ -9,8 +9,8 @@
 <!ENTITY pluginURL "&gitURL;/plugin/&name;.plg">
 <!ENTITY pkgURL    "&gitURL;/packages">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
-<!ENTITY plgNAME   "nut-plugin-2026.12.17-x86_64-1">
-<!ENTITY plgMD5    "3a623cd194326ceff03dbd6da1983b77">
+<!ENTITY plgNAME   "nut-plugin-2026.12.18-x86_64-1">
+<!ENTITY plgMD5    "35979e67bc0b45661c2b5f30cf86932f">
 <!ENTITY nutNAME   "nut-2.8.5.1711_g1c4ab78c6-x86_64-3_andrebrait">
 <!ENTITY nutMD5    "ba6cb364ff039390c41da0a581069dc8">
 <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
