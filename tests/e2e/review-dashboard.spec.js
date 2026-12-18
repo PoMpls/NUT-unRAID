@@ -135,14 +135,11 @@ test('the dashboard tooltips follow status, alarms and errors without attaching 
     const $ = /** @type {any} */ (window).jQuery;
     const $tips = $('.nutdsicon, .nutalarms');
     let updates = 0;
-    const count = () => { updates++; };
-    const before = $tips.toArray().flatMap((el) => $.tooltipster.instances(el));
-    before.forEach((tip) => tip.on('updated', count));
+    $.tooltipster.instances($tips).forEach((tip) => tip.on('updated', () => { updates++; }));
     /** @type {any} */ (window).nutRenderDash('#tblUPSNUTDash', data);
-    before.forEach((tip) => tip.off('updated', count));
     return {
       icon: $('.nutdsicon').tooltipster('content'),
-      alarm: $('.nutalarms').tooltipster('content') || null,
+      alarm: $('.nutalarms').tooltipster('content'),
       updates,
       titles: $tips.filter('[title]').length,
     };
@@ -152,11 +149,14 @@ test('the dashboard tooltips follow status, alarms and errors without attaching 
   });
   const bell = '<b>NUT Active UPS Alarm(s):</b><br>- Replace battery';
 
-  expect(await render(ok('On Line'))).toEqual({ icon: 'On Line', alarm: null, updates: 0, titles: 0 });
+  expect(await render(ok('On Line'))).toEqual({ icon: 'On Line', alarm: '', updates: 0, titles: 0 });
   expect(await render(ok('On Battery', ['Replace battery']))).toEqual({ icon: 'On Battery', alarm: bell, updates: 2, titles: 0 });
   // an unchanged poll must not touch the tooltips: an open one would replay its update animation
   expect(await render(ok('On Battery', ['Replace battery']))).toEqual({ icon: 'On Battery', alarm: bell, updates: 0, titles: 0 });
+  // null, not an empty string: only null closes a tooltip that is open
   expect(await render({ error: { response: 'boom' } })).toMatchObject({ icon: 'Error (check logs)', alarm: null, titles: 0 });
+  // the alarm text is markup (its values are escaped by nut_status.php)
+  expect(await page.evaluate(() => /** @type {any} */ (window).jQuery('.nutalarms').tooltipster('option', 'contentAsHTML'))).toBe(true);
   expect(logged).toEqual([]);
 });
 
