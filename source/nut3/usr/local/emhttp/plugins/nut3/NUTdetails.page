@@ -80,7 +80,7 @@ function nutShowFailure() {
 function getNUTstatus() {
     if (nutSkipIfHidden('getNUTstatus', getNUTstatus, <?=$nut_poll_ms?>)) return;
     var req = ++nutReq;
-    $.get('/plugins/nut3/include/nut_status.php', { all: 'true', ups: nutSel }, function(data) {
+    $.get({ url: '/plugins/nut3/include/nut_status.php', data: { all: 'true', ups: nutSel }, dataType: 'json', timeout: nutPollTimeout }).done(function(data) {
         if(req !== nutReq) return;
         if(data && data.success && data.success.response && data.success.allvars) {
             $('#nut_ups_all').html(data.success.upsrows || '');
@@ -107,7 +107,7 @@ function getNUTstatus() {
         } else {
             nutShowFailure();
         }
-    }, 'json').fail(function() { // HTTP or JSON failure: the success callback never ran, the previous UPS must not stay on screen
+    }).fail(function() { // HTTP or JSON failure, or no answer: the success callback never ran, the previous UPS must not stay on screen
         if(req === nutReq) nutShowFailure();
     }).always(function() {
         if(req === nutReq) nutSchedule('getNUTstatus', getNUTstatus, <?=$nut_poll_ms?>);

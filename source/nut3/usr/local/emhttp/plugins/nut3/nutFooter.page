@@ -36,9 +36,12 @@ $nut_poll_ms = $update_dash ? max(abs(isset($display['refresh']) ? $display['ref
 <link type="text/css" rel="stylesheet" href="<?=autov('/plugins/nut3/css/nut-dw.css');?>">
 <script src="<?=autov('/plugins/nut3/js/nut-dw.js');?>"></script>
 <script type="text/javascript">
+function nutFooterFailure() { // HTTP or JSON failure, or no answer: the last good status must not stay on screen
+    $("#nut_footer").html("<i class='red-text fa fa-times-circle' title='NUT: Error (check logs)' aria-hidden='true'></i><span class='red-text'>&thinsp;NUT: error</span>");
+}
 function getNUTfooter() {
     if (nutSkipIfHidden('getNUTfooter', getNUTfooter, <?=$nut_poll_ms?>)) return;
-    $.get('/plugins/nut3/include/nut_footer.php', function(data) {
+    $.get({ url: '/plugins/nut3/include/nut_footer.php', dataType: 'json', timeout: nutPollTimeout }).done(function(data) {
         if(data && data.success && data.success.response) {
             // wait for an iteration only where the icon animates: prefers-reduced-motion switches it off and none would ever come
             animed = $("#nut_footer").find("i[class^='fa fa-battery-discharging'], i[class^='fa fa-battery-charging']").filter(function() {
@@ -65,9 +68,9 @@ function getNUTfooter() {
                 }
             });
         } else {
-            $("#nut_footer").html("<i class='red-text fa fa-times-circle' title='NUT: Error (check logs)' aria-hidden='true'></i><span class='red-text'>&thinsp;NUT: error</span>");
+            nutFooterFailure();
         }
-    }, 'json').always(function() {
+    }).fail(nutFooterFailure).always(function() {
         nutSchedule('getNUTfooter', getNUTfooter, <?=$nut_poll_ms?>);
     });
 }
@@ -175,9 +178,11 @@ EOT;
 <script type="text/javascript">
 function updateNUTDashboard() {
     if (nutSkipIfHidden('updateNUTDashboard', updateNUTDashboard, <?=$nut_poll_ms?>)) return;
-    $.get('/plugins/nut3/include/nut_status.php', { all: 'false' }, function(data) {
+    $.get({ url: '/plugins/nut3/include/nut_status.php', data: { all: 'false' }, dataType: 'json', timeout: nutPollTimeout }).done(function(data) {
         nutRenderDash('#tblUPSNUTDash', data);
-    }, 'json').always(function() {
+    }).fail(function() { // HTTP or JSON failure, or no answer: the last good status must not stay on screen
+        nutRenderDash('#tblUPSNUTDash', null);
+    }).always(function() {
         nutSchedule('updateNUTDashboard', updateNUTDashboard, <?=$nut_poll_ms?>);
     });
 }
